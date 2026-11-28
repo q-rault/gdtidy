@@ -8,7 +8,7 @@ Documentation: **[q-rault.github.io/gdtidy](https://q-rault.github.io/gdtidy/)**
 
 ## Install
 
-Download a binary from the [releases page](https://github.com/q-rault/gdtidy/releases), or:
+Install [gdsuite](https://q-rault.github.io/gdsuite/), which includes gdtidy, or:
 
 ```sh
 cargo install gdtidy

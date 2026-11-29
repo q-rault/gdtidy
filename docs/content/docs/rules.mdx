@@ -25,7 +25,7 @@ pattern = '_?[a-z][a-z0-9]*(_[a-z0-9]+)*'
 
 ## function-name
 
-On by default. A function's name. Lambda names are not checked. The default pattern allows `_?snake_case`, or `_on_PascalCase_snake_case` for signal callbacks:
+On by default. A function's name. Lambda names are not checked. The default `pattern` allows `_?snake_case`, or `_on_PascalCase_snake_case` for signal callbacks:
 
 ```
 (_on_([A-Z][a-z0-9]*)+(_[a-z0-9]+)*|_?[a-z][a-z0-9]*(_[a-z0-9]+)*)
@@ -33,7 +33,7 @@ On by default. A function's name. Lambda names are not checked. The default patt
 
 ## class-name
 
-On by default. A script's `class_name`, including `class_name Name extends Base` on one line (which gdlint skips). The default pattern allows `PascalCase`:
+On by default. A script's `class_name`, including `class_name Name extends Base` on one line (which gdlint skips). The default `pattern` allows `PascalCase`:
 
 ```
 ([A-Z][a-z0-9]*)+
@@ -41,7 +41,7 @@ On by default. A script's `class_name`, including `class_name Name extends Base`
 
 ## sub-class-name
 
-On by default. An inner class's name. The default pattern allows `_?PascalCase`:
+On by default. An inner class's name. The default `pattern` allows `_?PascalCase`:
 
 ```
 _?([A-Z][a-z0-9]*)+
@@ -49,7 +49,7 @@ _?([A-Z][a-z0-9]*)+
 
 ## signal-name
 
-On by default. A signal's name. Signal parameters are not checked. The default pattern allows `snake_case`:
+On by default. A signal's name. Signal parameters are not checked. The default `pattern` allows `snake_case`:
 
 ```
 [a-z][a-z0-9]*(_[a-z0-9]+)*
@@ -57,7 +57,7 @@ On by default. A signal's name. Signal parameters are not checked. The default p
 
 ## class-variable-name
 
-On by default. A member variable's name, static, exported and `@onready` ones included, unless it is set directly to `load()` or `preload()`. The default pattern allows `_?snake_case`:
+On by default. A member variable's name, static, exported and `@onready` ones included, unless it is set directly to `load()` or `preload()`. The default `pattern` allows `_?snake_case`:
 
 ```
 _?[a-z][a-z0-9]*(_[a-z0-9]+)*
@@ -65,7 +65,7 @@ _?[a-z][a-z0-9]*(_[a-z0-9]+)*
 
 ## class-load-variable-name
 
-On by default. A member variable set directly to `load(...)` or `preload(...)`, as in `var Scene = preload("res://scene.tscn")`. The default pattern allows `PascalCase` or `_?snake_case`:
+On by default. A member variable set directly to `load(...)` or `preload(...)`, as in `var Scene = preload("res://scene.tscn")`. The default `pattern` allows `PascalCase` or `_?snake_case`:
 
 ```
 (([A-Z][a-z0-9]*)+|_?[a-z][a-z0-9]*(_[a-z0-9]+)*)
@@ -73,7 +73,7 @@ On by default. A member variable set directly to `load(...)` or `preload(...)`, 
 
 ## function-variable-name
 
-On by default. A local variable's name, in a function, a lambda or a property's `get`/`set`, unless it is set directly to `load()` or `preload()`. The default pattern allows `snake_case`:
+On by default. A local variable's name, in a function, a lambda or a property's `get`/`set`, unless it is set directly to `load()` or `preload()`. The default `pattern` allows `snake_case`:
 
 ```
 [a-z][a-z0-9]*(_[a-z0-9]+)*
@@ -81,7 +81,7 @@ On by default. A local variable's name, in a function, a lambda or a property's 
 
 ## function-preload-variable-name
 
-On by default. A local variable set directly to `preload(...)`. As in gdlint, a local variable set to `load(...)` is checked by neither this rule nor `function-variable-name`. The default pattern allows `PascalCase`:
+On by default. A local variable set directly to `preload(...)`. As in gdlint, a local variable set to `load(...)` is checked by neither this rule nor `function-variable-name`. The default `pattern` allows `PascalCase`:
 
 ```
 ([A-Z][a-z0-9]*)+
@@ -89,7 +89,7 @@ On by default. A local variable set directly to `preload(...)`. As in gdlint, a 
 
 ## function-argument-name
 
-On by default. A function's or lambda's parameter. Setter parameters (`set(value):`) are not checked. The default pattern allows `_?snake_case`:
+On by default. A function's or lambda's parameter. Setter parameters (`set(value):`) are not checked. The default `pattern` allows `_?snake_case`:
 
 ```
 _?[a-z][a-z0-9]*(_[a-z0-9]+)*
@@ -97,7 +97,7 @@ _?[a-z][a-z0-9]*(_[a-z0-9]+)*
 
 ## loop-variable-name
 
-On by default. A `for` loop's variable. The default pattern allows `_?snake_case`:
+On by default. A `for` loop's variable. The default `pattern` allows `_?snake_case`:
 
 ```
 _?[a-z][a-z0-9]*(_[a-z0-9]+)*
@@ -105,7 +105,7 @@ _?[a-z][a-z0-9]*(_[a-z0-9]+)*
 
 ## enum-name
 
-On by default. A named enum's name. The default pattern allows `PascalCase`:
+On by default. A named enum's name. The default `pattern` allows `PascalCase`:
 
 ```
 ([A-Z][a-z0-9]*)+
@@ -113,7 +113,7 @@ On by default. A named enum's name. The default pattern allows `PascalCase`:
 
 ## enum-element-name
 
-On by default. An enum value's name, in named and unnamed enums. The default pattern allows `UPPER_SNAKE_CASE`:
+On by default. An enum value's name, in named and unnamed enums. The default `pattern` allows `UPPER_SNAKE_CASE`:
 
 ```
 [A-Z][A-Z0-9]*(_[A-Z0-9]+)*
@@ -121,7 +121,7 @@ On by default. An enum value's name, in named and unnamed enums. The default pat
 
 ## constant-name
 
-On by default. A constant's name, at class level or in a block, unless it is set directly to `load()` or `preload()`. The default pattern allows `_?UPPER_SNAKE_CASE`:
+On by default. A constant's name, at class level or in a block, unless it is set directly to `load()` or `preload()`. The default `pattern` allows `_?UPPER_SNAKE_CASE`:
 
 ```
 _?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*
@@ -129,7 +129,7 @@ _?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*
 
 ## load-constant-name
 
-On by default. A constant set directly to `load(...)` or `preload(...)`. The default pattern allows `PascalCase` or `_?UPPER_SNAKE_CASE`:
+On by default. A constant set directly to `load(...)` or `preload(...)`. The default `pattern` allows `PascalCase` or `_?UPPER_SNAKE_CASE`:
 
 ```
 (([A-Z][a-z0-9]*)+|_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)
@@ -138,7 +138,7 @@ On by default. A constant set directly to `load(...)` or `preload(...)`. The def
 
 ## file-name
 
-Off by default. A script's file name, without `.gd`, does not match `pattern`. The style guide asks for `snake_case` file names, but many projects name scripts after their class, so this rule is opt-in. The default pattern allows `snake_case`, digits included:
+Off by default. A script's file name, without `.gd`, does not match `pattern`. The style guide asks for `snake_case` file names, but many projects name scripts after their class, so this rule is opt-in. The default `pattern` allows `snake_case`, digits included:
 
 ```
 [a-z0-9]+(_[a-z0-9]+)*

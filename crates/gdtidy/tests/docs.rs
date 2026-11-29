@@ -14,7 +14,7 @@ fn gdtidy(args: &[&str]) -> String {
 
 fn page(name: &str) -> String {
     fs::read_to_string(format!(
-        "{}/../../docs/content/docs/{name}",
+        "{}/../../docs/{name}",
         env!("CARGO_MANIFEST_DIR")
     ))
     .unwrap()
@@ -72,7 +72,7 @@ fn every_option_is_in_the_cli_reference() {
     assert!(checked >= 5, "found only {checked} options in the help");
     assert!(
         missing.is_empty(),
-        "docs/content/docs/cli-reference.mdx does not mention: {}",
+        "docs/cli-reference.mdx does not mention: {}",
         missing.join(", ")
     );
 }
@@ -100,7 +100,7 @@ fn every_setting_is_documented() {
             docs.contains(&format!("{key} ="))
                 || docs.contains(&format!("[{key}"))
                 || docs.contains(&format!(".{key}.")),
-            "docs/content/docs/configuration.mdx does not show the `{key}` setting"
+            "docs/configuration.mdx does not show the `{key}` setting"
         );
     }
 }

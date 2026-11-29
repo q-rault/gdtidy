@@ -16,20 +16,24 @@ It keeps the line breaks you write and never wraps lines. Every result is
 parsed again and must have the same code as before, or the file is left alone
 and reported, so formatting can never change what a script does.
 
+What you can change is short, on purpose: the [settings](#settings) below,
+the folders to leave out (`exclude`), and the parts of a file you mark to keep
+as written. Nothing else about the style can be turned off.
+
 ## Keeping a part as written
 
 ```gdscript
-# gdtidy: fmt-off
+# fmt: off
 const TABLE = [
 	[1,   0],
 	[0,  10],
 ]
-# gdtidy: fmt-on
+# fmt: on
 ```
 
 ## Settings
 
-Two choices where the guide and common practice disagree are
+Three choices where the guide and common practice disagree are
 [settings](/docs/configuration#fmt):
 
 - **Continuation indent** for a line continued after `foo(a,` or a `\`: the
@@ -38,10 +42,12 @@ Two choices where the guide and common practice disagree are
   their own lines, always indents its content by one level.
 - **Spaces inside a one-line dictionary**: the guide writes `{ "a": 1 }`, but
   most projects write `{"a": 1}` (`dict-brace-spaces = false`).
+- **Trailing commas** in a multi-line array, dictionary or enum: added by
+  default; `trailing-commas = false` leaves them as written.
 
 ## Every change it makes
 
-Everything here comes from the [official style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html). `gdtidy fmt` changes layout and spelling only. Each result is parsed again and must have the same code and comments as the input; if it does not, the file is left alone and reported as `unsafe`, which is a gdtidy bug.
+Everything here comes from the [official style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html). `gdtidy fmt` changes layout and spelling only. Each result is parsed again and must have the same code and comments as the input; if it does not, the file is left alone and reported as `unsafe`. That is a bug: please [report it](https://github.com/q-rault/gdtidy/issues) with the file.
 
 It never wraps or joins lines, reorders anything, or renames anything. Where the guide says nothing, such as the spaces before an inline comment, the author's choice is kept.
 
@@ -98,6 +104,6 @@ Node paths (`$Node/Path`, `%Unique`) are never touched.
 | `enum E { A, B }` on one line | One member per line |
 | Keeps `&&`, `\|\|`, `!` | `and`, `or`, `not` |
 | Keeps `0xFF`, `.5`, `1.` | `0xff`, `0.5`, `1.0` |
-| `{"a": 1}` | `{ "a": 1 }`; `gdtidy migrate` sets `dict-brace-spaces = false` to keep gdformat's |
+| `{"a": 1}` | `{ "a": 1 }`; converting a gdformatrc sets `dict-brace-spaces = false` to keep gdformat's |
 | Two spaces before an inline comment | The author's spacing |
 | Writes CRLF on Windows | Always LF |

@@ -16,23 +16,33 @@ other tools' settings. In each folder, a `gdsuite.toml` with a `[lint]` or
 `gdtidy.toml` beside such a `gdsuite.toml` is ignored, with a warning, and the
 two are not merged.
 
-An unknown rule, option or key is an error, so a typo never turns a rule off.
-
 ## lint
 
 ```toml
 [lint]
-disable = ["max-line-length"]   # rules that are on by default
-enable = []                     # rules that are off by default
+disable = ["max-line-length"]   # turn off rules that are on by default
+enable = ["max-function-lines"] # turn on rules that are off by default
 exclude = ["generated"]         # folders to skip, as in .gitignore
 
-[lint.rules.max-line-length]
+[lint.rules.max-line-length]    # change a rule's options
 max = 130
 ```
 
-Each rule's options are on the [Lint Rules](/docs/rules) page.
+- **Turn a rule off** for the whole project: add it to `disable`.
+- **Turn on a rule that is off by default**, such as `max-function-lines` or
+  `private-call`: add it to `enable`.
+- **Change a rule's limit or pattern**: a `[lint.rules.<rule>]` section with
+  the option. Each rule's options are on the [Lint Rules](/docs/rules) page,
+  which also says which rules are off by default.
+- **Turn a rule off in one place**: a comment in the script, `# lint: ignore=<rule>`
+  (see [Linting](/linting#when-you-disagree-with-a-rule)).
+
+An unknown rule, option or key is an error, so a typo never turns a rule off.
 
 ## fmt
+
+Formatting follows the style guide, and has only these settings. Nothing else
+about it can be changed: a style that teams can't argue about is the point.
 
 ```toml
 [fmt]
@@ -42,9 +52,13 @@ dict-brace-spaces = true        # { "a": 1 }; false gives {"a": 1}
 trailing-commas = true          # add them to multi-line arrays, dictionaries and enums
 ```
 
+To keep one part of a script as you wrote it, such as a hand-aligned table,
+put `# fmt: off` before it and `# fmt: on` after it (see
+[Formatting style](/docs/formatting#keeping-a-part-as-written)).
+
 ## exclude
 
 In `exclude`, a name alone (`generated`) is a folder at any depth, and a path
-(`tools/generated`, `/generated`) is relative to the `gdtidy.toml`. Hidden
+(`tools/generated`, `/generated`) is relative to the settings file. Hidden
 folders, `addons`, folders with a `.gdignore` and nested Godot projects are
 always skipped when walking, so they need no entry.

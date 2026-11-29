@@ -2,9 +2,9 @@
 
 Formats and lints GDScript, following the [official Godot style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html). It is one fast binary with no Python, and is meant to replace `gdformat` and `gdlint` in [gdsuite](https://github.com/q-rault/gdsuite).
 
-> **Status:** `gdtidy lint` has gdlint's rules, with the same findings on 14 public projects, plus 9 more ([RFC 0002](rfcs/0002-lint-rules.md)); [the rules page](https://q-rault.github.io/gdtidy/docs/rules) lists them all. `gdtidy fmt` formats to the style guide without ever changing what the code does ([RFC 0003](rfcs/0003-formatter.md)); [the formatting page](https://q-rault.github.io/gdtidy/docs/formatting) lists every change it makes.
+> **Status:** `gdtidy lint` has gdlint's rules, with the same findings on 14 public projects, plus 9 more ([RFC 0002](rfcs/0002-lint-rules.md)); [the rules page](https://q-rault.github.io/gdsuite/reference/lint-rules) lists them all. `gdtidy fmt` formats to the style guide without ever changing what the code does ([RFC 0003](rfcs/0003-formatter.md)); [the formatting page](https://q-rault.github.io/gdsuite/reference/formatting-style) lists every change it makes.
 
-Documentation: **[q-rault.github.io/gdtidy](https://q-rault.github.io/gdtidy/)**
+Documentation: in [GDSuite's docs](https://q-rault.github.io/gdsuite/formatting), which this tool is part of.
 
 ## Install
 
@@ -65,21 +65,21 @@ An unknown rule, option or key is an error, so a typo never turns a rule off. In
 
 The original files are left as they are. If `gdtidy.toml` (or `gdsuite.toml`) exists, only the sections it does not have yet are added, so a project converted from gdlint can convert its gdformatrc later. `--force` replaces a whole `gdtidy.toml`, but never touches a section already in `gdsuite.toml`.
 
-Differences with gdlint, all deliberate, are listed in [Moving from gdtoolkit](https://q-rault.github.io/gdtidy/docs/migrate-from-gdtoolkit#differences-with-gdlint).
+Differences with gdlint, all deliberate, are listed in [Moving from gdtoolkit](https://q-rault.github.io/gdsuite/existing-project/from-gdtoolkit#differences-with-gdlint).
 
 ### Formatting
 
-`gdtidy fmt` follows the style guide: tabs, two blank lines around functions and classes, one space around operators, `and`/`or`/`not`, double quotes, enums one member per line, trailing commas in multi-line collections, and more ([formatting](https://q-rault.github.io/gdtidy/docs/formatting)). It keeps the line breaks you write and never wraps lines. Every result is parsed again and must have the same code as before, or the file is left alone and reported, so formatting can never change what a script does.
+`gdtidy fmt` follows the style guide: tabs, two blank lines around functions and classes, one space around operators, `and`/`or`/`not`, double quotes, enums one member per line, trailing commas in multi-line collections, and more ([formatting](https://q-rault.github.io/gdsuite/reference/formatting-style)). It keeps the line breaks you write and never wraps lines. Every result is parsed again and must have the same code as before, or the file is left alone and reported, so formatting can never change what a script does.
 
 To keep a hand-aligned part of a file as it is:
 
 ```gdscript
-# gdtidy: fmt-off
+# fmt: off
 const TABLE = [
 	[1,   0],
 	[0,  10],
 ]
-# gdtidy: fmt-on
+# fmt: on
 ```
 
 ### Fixing
@@ -89,14 +89,14 @@ const TABLE = [
 ### Silencing a rule
 
 ```gdscript
-var x = 1  # gdtidy: ignore=rule-name     (this line and the next)
-# gdtidy: disable=rule-name               (until enable, or the end of the file)
-# gdtidy: enable=rule-name
+var x = 1  # lint: ignore=rule-name       (this line and the next)
+# lint: disable=rule-name                 (until enable, or the end of the file)
+# lint: enable=rule-name
 ```
 
-gdlint's comments (`# gdlint: ignore=...`) and GDQuest's (`# gdlint-ignore-next-line ...`) work too, so a project moving from either needs no edits.
+gdlint's (`# gdlint: ignore=...`) and GDQuest's (`# gdlint-ignore-next-line ...`) comments work too, so a project moving from either needs no edits.
 
-A file with a syntax error is skipped, not reported as a problem: syntax errors are Godot's to report, so in gdsuite they come from gdtypecheck. gdtidy still lists the file and Godot's message on stderr (and under `skipped` in JSON), and exits with `2`, so a run that left files out never looks clean.
+A file with a syntax error is skipped, not reported as a problem: syntax errors are Godot's to report, so in gdsuite they come from gdcompile. gdtidy still lists the file and Godot's message on stderr (and under `skipped` in JSON), and exits with `2`, so a run that left files out never looks clean.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -109,7 +109,7 @@ A file with a syntax error is skipped, not reported as a problem: syntax errors 
 Each gdsuite tool answers one question, and a problem belongs to the first tool in this list that can see it:
 
 1. **`gdtidy fmt`**: layout that can be fixed without changing what the code does, and without a judgement call.
-2. **gdtypecheck**: anything Godot's compiler reports, or that needs types, the engine or other files' resources.
+2. **gdcompile**: anything Godot's compiler reports, or that needs types, the engine or other files' resources.
 3. **gdtest**: anything that needs the code to run.
 4. **gdhealth**: anything that needs several files, git history or project-wide figures. gdhealth measures; it does not fail a build on a single function's size.
 5. **`gdtidy lint`**: everything else that one file's syntax can answer, such as naming, member order and per-function limits.

@@ -24,7 +24,7 @@ pub struct Diagnostic {
 }
 
 /// A file gdtidy could not check. This is not a lint problem: a syntax error
-/// is Godot's to report, so gdtypecheck owns it. gdtidy only says the file was
+/// is Godot's to report, so gdcompile owns it. gdtidy only says the file was
 /// left out, with the reason, so a run is never silently incomplete.
 #[derive(Debug, Clone, Serialize)]
 pub struct Skipped {

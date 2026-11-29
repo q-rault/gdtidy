@@ -3,18 +3,13 @@ title: CLI Reference
 description: Every gdtidy command and flag.
 ---
 
+`PATHS` default to the current folder.
+
+## `gdtidy fmt`
+
 ```sh
 gdtidy fmt [--check | --diff] [--format text|json] [PATHS]...
-gdtidy lint [--fix] [--format text|json|sarif] [PATHS]...
-gdtidy lint [--format text|json|sarif] [--stdin-filename PATH] -
-gdtidy rules [--format text|json]
-gdtidy migrate [--stdout] [--force] [FILES]...
 ```
-
-`PATHS` default to the current folder. In `gdtidy fmt`, `-` reads standard
-input and writes standard output; in `gdtidy lint`, `-` lints standard input.
-
-## gdtidy fmt
 
 | Flag | Description |
 |---|---|
@@ -22,9 +17,15 @@ input and writes standard output; in `gdtidy lint`, `-` lints standard input.
 | `--diff` | Change nothing; print the changes as a unified diff |
 | `--format <FORMAT>` | `text` (default) or `json` |
 
-See [Formatting](/docs/formatting).
+`-` as a path formats standard input to standard output. See
+[Formatting](/docs/formatting).
 
-## gdtidy lint
+## `gdtidy lint`
+
+```sh
+gdtidy lint [--fix] [--format text|json|sarif] [PATHS]...
+gdtidy lint [--format text|json|sarif] [--stdin-filename PATH] -
+```
 
 | Flag | Description |
 |---|---|
@@ -32,14 +33,22 @@ See [Formatting](/docs/formatting).
 | `--format <FORMAT>` | `text` (default), `json`, or `sarif` (SARIF 2.1.0, for GitHub code scanning) |
 | `--stdin-filename <PATH>` | With `-`: lint standard input as the file at PATH, with its settings, and report its problems under PATH |
 
-See [Linting](/docs/linting).
+`-` as a path lints standard input. See [Linting](/linting).
 
-## gdtidy rules
+## `gdtidy rules`
+
+```sh
+gdtidy rules [--format text|json]
+```
 
 Lists every rule with whether it is on by default. `--format json` adds each
 rule's concern and options.
 
-## gdtidy migrate
+## `gdtidy migrate`
+
+```sh
+gdtidy migrate [--stdout] [--force] [FILES]...
+```
 
 | Flag | Description |
 |---|---|

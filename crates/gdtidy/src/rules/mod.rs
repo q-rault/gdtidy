@@ -126,7 +126,7 @@ impl Rule {
 pub const UNKNOWN_RULE_IN_COMMENT: Rule = Rule {
     id: "unknown-rule-in-comment",
     concern: "suppression-comments",
-    summary: "A `# gdtidy:` (or gdlint) comment names a rule that does not exist.",
+    summary: "A silencing comment (`# lint: ignore=` and the like) names a rule that does not exist.",
     default_enabled: true,
     fixable: false,
     options: &[],
@@ -182,19 +182,19 @@ pub fn find(id: &str) -> Option<&'static Rule> {
 pub const MOVED: &[(&str, &str)] = &[
     (
         "unused-argument",
-        "Godot reports it as the UNUSED_PARAMETER warning (gdtypecheck)",
+        "Godot reports it as the UNUSED_PARAMETER warning (gdcompile)",
     ),
     (
         "expression-not-assigned",
-        "Godot reports it as the STANDALONE_EXPRESSION warning (gdtypecheck)",
+        "Godot reports it as the STANDALONE_EXPRESSION warning (gdcompile)",
     ),
     (
         "standalone-expression",
-        "Godot reports it as the STANDALONE_EXPRESSION warning (gdtypecheck)",
+        "Godot reports it as the STANDALONE_EXPRESSION warning (gdcompile)",
     ),
     (
         "mixed-tabs-and-spaces",
-        "Godot reports mixed indentation as a syntax error (gdtypecheck)",
+        "Godot reports mixed indentation as a syntax error (gdcompile)",
     ),
     (
         "trailing-whitespace",

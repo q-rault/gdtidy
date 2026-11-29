@@ -537,11 +537,8 @@ fn output_order_does_not_depend_on_threads() {
 /// section in docs/rules.mdx.
 #[test]
 fn every_rule_is_documented() {
-    let docs = fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../docs/rules.mdx"
-    ))
-    .unwrap();
+    let docs =
+        fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/rules.mdx")).unwrap();
     let output = gdtidy()
         .args(["rules", "--format", "json"])
         .output()

@@ -13,12 +13,9 @@ fn gdtidy(args: &[&str]) -> String {
 }
 
 fn page(name: &str) -> String {
-    fs::read_to_string(format!(
-        "{}/../../docs/{name}",
-        env!("CARGO_MANIFEST_DIR")
-    ))
-    .unwrap()
-    .replace("\r\n", "\n")
+    fs::read_to_string(format!("{}/../../docs/{name}", env!("CARGO_MANIFEST_DIR")))
+        .unwrap()
+        .replace("\r\n", "\n")
 }
 
 /// The subcommands listed under `Commands:` in a help text.

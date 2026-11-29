@@ -420,10 +420,10 @@ fn exclude_skips_folders_when_walking_but_not_named_files() {
 #[test]
 fn comments_silence_rules_in_every_spelling() {
     for comment in [
-        "\t# gdtidy: ignore=max-line-length",
+        "\t# lint: ignore=max-line-length",
         "\t# gdlint: ignore=max-line-length",
         "\t# gdlint-ignore-next-line max-line-length",
-        "\t# gdtidy: disable=max-line-length",
+        "\t# lint: disable=max-line-length",
     ] {
         let source = format!("extends Node\n\n\nfunc f() -> void:\n{comment}\n{LONG_LINE}\n");
         let dir = project(&[("a.gd", &source)]);
@@ -437,7 +437,7 @@ fn comments_silence_rules_in_every_spelling() {
 
 #[test]
 fn an_unknown_rule_in_a_comment_is_reported() {
-    let dir = project(&[("a.gd", "extends Node  # gdtidy: ignore=no-such-rule\n")]);
+    let dir = project(&[("a.gd", "extends Node  # lint: ignore=no-such-rule\n")]);
     gdtidy()
         .current_dir(dir.path())
         .arg("lint")
@@ -534,14 +534,11 @@ fn output_order_does_not_depend_on_threads() {
 }
 
 /// SARIF results link to the rules page of the docs site, so every rule needs a
-/// section in docs/content/docs/rules.mdx.
+/// section in docs/rules.mdx.
 #[test]
 fn every_rule_is_documented() {
-    let docs = fs::read_to_string(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../docs/content/docs/rules.mdx"
-    ))
-    .unwrap();
+    let docs =
+        fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/rules.mdx")).unwrap();
     let output = gdtidy()
         .args(["rules", "--format", "json"])
         .output()
@@ -551,7 +548,7 @@ fn every_rule_is_documented() {
         let id = rule["id"].as_str().unwrap();
         assert!(
             docs.contains(&format!("\n## {id}\n")),
-            "docs/content/docs/rules.mdx has no section for {id}"
+            "docs/rules.mdx has no section for {id}"
         );
     }
 }

@@ -1,5 +1,5 @@
 class_name bad_class_name  # expect: class-name
-# gdtidy: disable=class-definitions-order, duplicated-load
+# lint: disable=class-definitions-order, duplicated-load
 extends Node
 
 signal some_signal

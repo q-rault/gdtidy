@@ -111,7 +111,7 @@ struct Line {
     /// Byte range of the line in the source, for `fmt-off` regions.
     source_start: usize,
     source_end: usize,
-    /// Kept as written (inside `# gdtidy: fmt-off`).
+    /// Kept as written (inside `# fmt: off`).
     verbatim: bool,
 }
 
@@ -220,14 +220,14 @@ impl<'a> Printer<'a> {
                 rewrite::Piece::Item(mut item) => {
                     item.space = std::mem::take(&mut space);
                     if item.is_comment() {
-                        match item.text.trim() {
-                            "# gdtidy: fmt-off" => off = true,
-                            "# gdtidy: fmt-on" => {
+                        match fmt_switch(&item.text) {
+                            Some(false) => off = true,
+                            Some(true) => {
                                 off = false;
-                                // The fmt-on comment itself is formatted.
+                                // The `fmt: on` comment itself is formatted.
                                 line.verbatim = false;
                             }
-                            _ => {}
+                            None => {}
                         }
                     }
                     line.verbatim |= off;
@@ -962,5 +962,31 @@ fn is_condition_paren(token: &SyntaxToken) -> bool {
 
 mod rewrite;
 
+/// Whether `comment` turns formatting back on (`# fmt: on`) or off
+/// (`# fmt: off`), as in Black and Ruff.
+fn fmt_switch(comment: &str) -> Option<bool> {
+    let text = comment.trim().strip_prefix('#')?.trim();
+    let word = text.strip_prefix("fmt:")?.trim();
+    match word {
+        "on" => Some(true),
+        "off" => Some(false),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod fmt_switch_tests {
+    use super::fmt_switch;
+
+    #[test]
+    fn spellings() {
+        assert_eq!(fmt_switch("# fmt: off"), Some(false));
+        assert_eq!(fmt_switch("#fmt:on"), Some(true));
+        assert_eq!(fmt_switch("# gdtidy: fmt-off"), None);
+        assert_eq!(fmt_switch("# fmt: offline"), None);
+        assert_eq!(fmt_switch("# format: off"), None);
+    }
+}

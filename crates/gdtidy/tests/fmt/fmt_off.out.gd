@@ -1,8 +1,8 @@
 var a = 1
-# gdtidy: fmt-off
+# fmt: off
 const TABLE = [
 	[1,   0],
 	[0,  10],
 ]
-# gdtidy: fmt-on
+# fmt: on
 var b = 2

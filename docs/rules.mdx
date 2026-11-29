@@ -3,14 +3,70 @@ title: Lint Rules
 description: Every rule gdtidy lint can report, its default and its options.
 ---
 
-Every rule gdtidy can report. `gdtidy rules` lists them with whether they are on by default, and `gdtidy rules --format json` adds each rule's concern and options. [RFC 0002](https://github.com/q-rault/gdtidy/blob/main/rfcs/0002-lint-rules.md) lists the rules still to come, and where gdlint's other rules went.
+Every rule the linter can report, with whether it is on by default and whether `--fix` repairs it.
 
-Options are set in `gdtidy.toml`, or in the same sections of `gdsuite.toml` (see [Configuration](/docs/configuration)):
+## Changing a rule
+
+In `gdsuite.toml`:
 
 ```toml
-[lint.rules.max-line-length]
+[lint]
+disable = ["max-returns"]          # turn off rules that are on
+enable = ["max-function-lines"]    # turn on rules that are off
+
+[lint.rules.max-line-length]       # change a rule's options
 max = 130
 ```
+
+To silence a rule in one place instead, write a comment in the script:
+
+```gdscript
+var Scene = preload("res://enemy.tscn")  # lint: ignore=class-load-variable-name
+# lint: disable=max-line-length            (until enable, or the end of the file)
+# lint: enable=max-line-length
+```
+
+`ignore` covers its own line and the next. gdlint's and GDQuest's comments work too.
+
+## All rules
+
+| Rule | Default | Fix |
+|---|---|---|
+| [`function-name`](#function-name) | on |  |
+| [`class-name`](#class-name) | on |  |
+| [`sub-class-name`](#sub-class-name) | on |  |
+| [`signal-name`](#signal-name) | on |  |
+| [`class-variable-name`](#class-variable-name) | on |  |
+| [`class-load-variable-name`](#class-load-variable-name) | on |  |
+| [`function-variable-name`](#function-variable-name) | on |  |
+| [`function-preload-variable-name`](#function-preload-variable-name) | on |  |
+| [`function-argument-name`](#function-argument-name) | on |  |
+| [`loop-variable-name`](#loop-variable-name) | on |  |
+| [`enum-name`](#enum-name) | on |  |
+| [`enum-element-name`](#enum-element-name) | on |  |
+| [`constant-name`](#constant-name) | on |  |
+| [`load-constant-name`](#load-constant-name) | on |  |
+| [`file-name`](#file-name) | off |  |
+| [`class-definitions-order`](#class-definitions-order) | on |  |
+| [`max-returns`](#max-returns) | on |  |
+| [`function-arguments-number`](#function-arguments-number) | on |  |
+| [`max-public-methods`](#max-public-methods) | on |  |
+| [`max-file-lines`](#max-file-lines) | on |  |
+| [`max-line-length`](#max-line-length) | on |  |
+| [`max-function-lines`](#max-function-lines) | off |  |
+| [`max-branches`](#max-branches) | off |  |
+| [`max-nesting-depth`](#max-nesting-depth) | off |  |
+| [`duplicated-load`](#duplicated-load) | on |  |
+| [`comparison-with-itself`](#comparison-with-itself) | on |  |
+| [`no-elif-return`](#no-elif-return) | on | yes |
+| [`no-else-return`](#no-else-return) | on | yes |
+| [`unnecessary-pass`](#unnecessary-pass) | on | yes |
+| [`self-assignment`](#self-assignment) | on |  |
+| [`loop-variable-assignment`](#loop-variable-assignment) | on |  |
+| [`doc-tag`](#doc-tag) | on | yes |
+| [`comment-space`](#comment-space) | off | yes |
+| [`private-call`](#private-call) | off |  |
+| [`unknown-rule-in-comment`](#unknown-rule-in-comment) | on |  |
 
 ## Naming rules
 
@@ -135,7 +191,6 @@ On by default. A constant set directly to `load(...)` or `preload(...)`. The def
 (([A-Z][a-z0-9]*)+|_?[A-Z][A-Z0-9]*(_[A-Z0-9]+)*)
 ```
 
-
 ## file-name
 
 Off by default. A script's file name, without `.gd`, does not match `pattern`. The style guide asks for `snake_case` file names, but many projects name scripts after their class, so this rule is opt-in. The default `pattern` allows `snake_case`, digits included:
@@ -210,7 +265,7 @@ On by default. A line is longer than `max` columns.
 | Option | Default | Meaning |
 |---|---|---|
 | `max` | 100 | The longest line allowed, in columns |
-| `tab-width` | 4 | How many columns a tab counts for, as in Godot's editor. gdlint counts 1, and `gdtidy migrate` keeps that for converted projects |
+| `tab-width` | 4 | How many columns a tab counts for, as in Godot's editor. gdlint counts 1, and converting a gdlintrc keeps that |
 
 ## Code
 

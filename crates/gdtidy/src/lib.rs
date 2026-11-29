@@ -102,7 +102,7 @@ enum RulesFormat {
     Json,
 }
 
-/// Exit codes, shared with gdtypecheck: no problems, problems, could not run.
+/// Exit codes, shared with gdcompile: no problems, problems, could not run.
 const OK: u8 = 0;
 const PROBLEMS: u8 = 1;
 const FAILED: u8 = 2;

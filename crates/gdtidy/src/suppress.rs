@@ -1,13 +1,13 @@
 //! Comments that silence rules.
 //!
-//! gdtidy reads its own comments and those of gdlint and GDQuest's linter,
-//! so a project switching to gdtidy needs no edits:
+//! The comments name no tool. gdtidy also reads the comments of gdlint and
+//! GDQuest's linter, so a project switching to gdtidy needs no edits:
 //!
 //! ```gdscript
-//! x = 1  # gdtidy: ignore=rule-a, rule-b   (this line and the next)
+//! x = 1  # lint: ignore=rule-a, rule-b     (this line and the next)
+//! # lint: disable=rule-a                   (until enable, or the end of the file)
+//! # lint: enable=rule-a
 //! # gdlint: ignore=rule-a                  (the same, gdlint's spelling)
-//! # gdtidy: disable=rule-a                 (until enable, or the end of the file)
-//! # gdtidy: enable=rule-a
 //! x = 1  # gdlint-ignore rule-a            (GDQuest: this line)
 //! # gdlint-ignore-next-line rule-a         (GDQuest: the next line)
 //! # gdlint-ignore-next-line                (GDQuest: every rule, next line)
@@ -143,7 +143,7 @@ impl Directive {
     fn parse(comment: &str) -> Option<Self> {
         let text = comment.strip_prefix('#')?.trim();
         if let Some(rest) = text
-            .strip_prefix("gdtidy")
+            .strip_prefix("lint")
             .or_else(|| text.strip_prefix("gdlint"))
         {
             if let Some(rest) = rest.trim_start().strip_prefix(':') {
@@ -160,7 +160,10 @@ impl Directive {
                 return (!rules.is_empty()).then_some(Directive { action, rules });
             }
             // GDQuest's spelling: `gdlint-ignore[-next-line] [rules]`.
-            if let Some(rest) = rest.strip_prefix("-ignore") {
+            if let Some(rest) = text
+                .strip_prefix("gdlint")
+                .and_then(|rest| rest.strip_prefix("-ignore"))
+            {
                 let (action, list) = match rest.strip_prefix("-next-line") {
                     Some(list) => (Action::IgnoreNextLine, list),
                     None => (Action::IgnoreLine, rest),
@@ -200,15 +203,23 @@ mod tests {
     fn spellings() {
         let expect = |action, rules: &str| Some((action, rules.to_string()));
         assert_eq!(
-            directive("# gdtidy: ignore=a, b"),
+            directive("# lint: ignore=a, b"),
             expect(Action::Ignore, "a,b")
         );
         assert_eq!(directive("#gdlint:ignore=a"), expect(Action::Ignore, "a"));
+        assert_eq!(directive("# lint: ignore=a"), expect(Action::Ignore, "a"));
+        assert_eq!(
+            directive("# lint: disable=a, b"),
+            expect(Action::Disable, "a,b")
+        );
+        assert_eq!(directive("# lint-ignore a"), None);
+        assert_eq!(directive("# linter notes"), None);
         assert_eq!(
             directive("# gdlint : disable = a,b"),
             expect(Action::Disable, "a,b")
         );
-        assert_eq!(directive("# gdtidy: enable=a"), expect(Action::Enable, "a"));
+        assert_eq!(directive("# lint: enable=a"), expect(Action::Enable, "a"));
+        assert_eq!(directive("# gdtidy: ignore=a"), None);
         assert_eq!(
             directive("# gdlint-ignore a"),
             expect(Action::IgnoreLine, "a")
@@ -221,7 +232,7 @@ mod tests {
             directive("# gdlint-ignore-next-line"),
             expect(Action::IgnoreNextLine, "")
         );
-        assert_eq!(directive("# gdtidy: ignore="), None);
+        assert_eq!(directive("# lint: ignore="), None);
         assert_eq!(directive("# gdlint-ignored a"), None);
         assert_eq!(directive("# just a comment"), None);
     }
@@ -236,11 +247,11 @@ mod tests {
 
     #[test]
     fn ranges() {
-        let src = "var a = 1  # gdtidy: ignore=r\nvar b = 2\nvar c = 3\n";
+        let src = "var a = 1  # lint: ignore=r\nvar b = 2\nvar c = 3\n";
         assert_eq!(suppressed(src, "r"), [1, 2]);
-        let src = "var a = 1\n# gdtidy: disable=r\nvar b = 2\n# gdtidy: enable=r\nvar c = 3\n";
+        let src = "var a = 1\n# lint: disable=r\nvar b = 2\n# lint: enable=r\nvar c = 3\n";
         assert_eq!(suppressed(src, "r"), [2, 3, 4]);
-        let src = "var a = 1  # gdtidy: disable=r\nvar b = 2\n";
+        let src = "var a = 1  # lint: disable=r\nvar b = 2\n";
         assert_eq!(suppressed(src, "r"), [2]);
         let src = "var a = 1  # gdlint-ignore r\nvar b = 2\n";
         assert_eq!(suppressed(src, "r"), [1]);
@@ -250,7 +261,7 @@ mod tests {
 
     #[test]
     fn text_in_strings_does_not_count() {
-        let src = "var a = \"# gdtidy: ignore=r\"\nvar b = 2\n";
+        let src = "var a = \"# lint: ignore=r\"\nvar b = 2\n";
         assert!(suppressed(src, "r").is_empty());
     }
 

@@ -748,3 +748,62 @@ fn run_migrate(args: MigrateArgs) -> Result<u8> {
     );
     Ok(OK)
 }
+
+/// gdtidy on one script's text, for programs that embed it rather than run
+/// it: the gdsuite playground runs it in the browser, as WebAssembly. Paths
+/// and files play no part: the settings are a `gdtidy.toml`'s text.
+pub mod embed {
+    use crate::{config::Config, fmt, lint};
+
+    fn config(settings: &str) -> Result<Config, String> {
+        Config::parse(settings, None).map_err(|error| format!("{error:#}"))
+    }
+
+    /// The formatted text, or why it was not formatted.
+    pub fn format(source: &str, settings: &str) -> Result<String, String> {
+        let config = config(settings)?;
+        fmt::format(source.as_bytes(), &config.fmt).map_err(|failure| match failure {
+            fmt::Failure::Syntax {
+                line,
+                column,
+                message,
+                ..
+            } => format!("line {line}, column {column}: {message}"),
+            fmt::Failure::Unsafe => {
+                "the formatted text would not have the same code (a gdtidy bug)".to_string()
+            }
+        })
+    }
+
+    /// The lint problems, as the JSON objects of `gdtidy lint --format json`'s
+    /// `diagnostics`, or why the script was not linted (a syntax error).
+    pub fn lint_json(source: &str, settings: &str) -> Result<String, String> {
+        let config = config(settings)?;
+        match lint::lint_file("script.gd".to_string(), source.as_bytes(), &config) {
+            lint::Outcome::Checked(diagnostics) => {
+                serde_json::to_string(&diagnostics).map_err(|error| error.to_string())
+            }
+            lint::Outcome::Skipped(skipped) => Err(format!(
+                "line {}, column {}: {}",
+                skipped.line, skipped.column, skipped.message
+            )),
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        #[test]
+        fn formats_and_lints_text() {
+            let formatted = super::format("extends Node\nvar x=1\n", "").unwrap();
+            assert_eq!(formatted, "extends Node\nvar x = 1\n");
+            let problems = super::lint_json("extends Node\n\n\nfunc Foo():\n\tpass\n", "").unwrap();
+            assert!(problems.contains("function-name"), "{problems}");
+            assert!(
+                super::format("func (", "")
+                    .unwrap_err()
+                    .starts_with("line 1")
+            );
+            assert!(super::format("", "[nope]").is_err());
+        }
+    }
+}

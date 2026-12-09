@@ -65,3 +65,8 @@ without a leading dot. See [Moving from gdtoolkit](/docs/migrate-from-gdtoolkit)
 | `0` | No problems |
 | `1` | Problems found, or files that would change |
 | `2` | The check could not run, or some files could not be checked |
+
+A file with a syntax error is skipped, not reported as a problem: syntax
+errors are Godot's to report (in GDSuite, the compile step does). gdtidy still
+names the file and Godot's message on stderr (and under `skipped` in JSON),
+and exits with `2`, so a run that left files out never looks clean.
